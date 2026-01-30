@@ -2,285 +2,306 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vòng Quay May Mắn 🎡</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vòng Quay May Mắn</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            overflow: hidden;
+            position: relative;
         }
 
         .container {
-            text-align: center;
-            max-width: 600px;
             width: 100%;
-        }
-
-        h1 {
-            color: white;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            animation: glow 2s ease-in-out infinite alternate;
-        }
-
-        @keyframes glow {
-            from { text-shadow: 2px 2px 4px rgba(0,0,0,0.3), 0 0 10px rgba(255,215,0,0.5); }
-            to { text-shadow: 2px 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(255,215,0,0.8), 0 0 30px rgba(255,215,0,0.6); }
-        }
-
-        .wheel-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
             position: relative;
-            width: 400px;
-            height: 400px;
-            margin: 30px auto;
+        }
+
+        .title {
+            color: white;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            z-index: 10;
+            letter-spacing: 1px;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: min(85vw, 350px);
+            height: min(85vw, 350px);
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.4));
         }
 
         #canvas {
             width: 100%;
             height: 100%;
-            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+            transition: transform 0.1s linear;
         }
 
         .pointer {
             position: absolute;
-            top: -20px;
+            top: -15px;
             left: 50%;
             transform: translateX(-50%);
-            width: 40px;
-            height: 50px;
-            background: linear-gradient(to bottom, #ffd700, #ff6b6b);
+            width: 30px;
+            height: 40px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
             clip-path: polygon(50% 100%, 0 0, 100% 0);
-            z-index: 10;
+            z-index: 20;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: bounce 2s infinite;
         }
 
-        .center-circle {
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .center-btn {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 80px;
-            height: 80px;
-            background: radial-gradient(circle, #ffd700, #ff6b6b);
+            width: min(20vw, 80px);
+            height: min(20vw, 80px);
+            background: radial-gradient(circle, #FFD700, #FF6B6B);
             border-radius: 50%;
             border: 4px solid white;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
             color: white;
-            font-size: 16px;
-            z-index: 5;
-            transition: transform 0.2s;
+            font-size: clamp(0.8rem, 4vw, 1.2rem);
+            z-index: 30;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .center-circle:hover {
-            transform: translate(-50%, -50%) scale(1.1);
+        .center-btn:active {
+            transform: translate(-50%, -50%) scale(0.9);
         }
 
-        .center-circle:active {
-            transform: translate(-50%, -50%) scale(0.95);
+        .center-btn.spinning {
+            background: radial-gradient(circle, #4CAF50, #2E7D32);
+            animation: pulse 1s infinite;
         }
 
-        .center-circle.spinning {
-            animation: pulse 0.5s infinite;
-            cursor: not-allowed;
+        .center-btn.stopping {
+            background: radial-gradient(circle, #FF5722, #D84315);
+            animation: shake 0.5s infinite;
         }
 
         @keyframes pulse {
-            0%, 100% { box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-            50% { box-shadow: 0 4px 20px rgba(255,215,0,0.8); }
+            0%, 100% { box-shadow: 0 4px 15px rgba(0,0,0,0.3), 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            50% { box-shadow: 0 4px 15px rgba(0,0,0,0.3), 0 0 0 20px rgba(76, 175, 80, 0); }
         }
 
-        .info-panel {
-            background: rgba(255,255,255,0.95);
-            border-radius: 20px;
-            padding: 25px;
+        @keyframes shake {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(-5deg); }
+            75% { transform: translate(-50%, -50%) rotate(5deg); }
+        }
+
+        .status-text {
             margin-top: 30px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            color: rgba(255,255,255,0.9);
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            text-align: center;
+            min-height: 30px;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
         }
 
-        .legend {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            text-align: left;
-            margin-top: 15px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            color: #333;
-        }
-
-        .color-box {
-            width: 20px;
-            height: 20px;
-            border-radius: 4px;
-            border: 2px solid rgba(0,0,0,0.1);
-        }
-
-        .result-modal {
+        /* Modal Result */
+        .modal-overlay {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.8);
-            z-index: 100;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
             justify-content: center;
             align-items: center;
-            animation: fadeIn 0.3s;
+            opacity: 0;
+            transition: opacity 0.3s;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
         }
 
-        .result-content {
+        .result-card {
             background: white;
-            padding: 40px;
-            border-radius: 20px;
+            width: min(90%, 350px);
+            padding: 30px;
+            border-radius: 24px;
             text-align: center;
-            max-width: 400px;
-            width: 90%;
-            animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform: scale(0.8) translateY(50px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             position: relative;
             overflow: hidden;
         }
 
-        @keyframes slideIn {
-            from { transform: translateY(-100px) scale(0.8); opacity: 0; }
-            to { transform: translateY(0) scale(1); opacity: 1; }
+        .modal-overlay.show .result-card {
+            transform: scale(1) translateY(0);
         }
 
-        .result-content::before {
+        .result-card::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            height: 5px;
+            height: 6px;
             background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
         }
 
         .result-icon {
             font-size: 60px;
             margin-bottom: 15px;
+            display: block;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
         }
 
         .result-title {
             font-size: 24px;
             color: #333;
+            font-weight: 700;
             margin-bottom: 10px;
-            font-weight: bold;
         }
 
-        .result-text {
-            font-size: 18px;
+        .result-desc {
             color: #666;
+            font-size: 16px;
             margin-bottom: 25px;
+            line-height: 1.5;
         }
 
-        .close-btn {
+        .btn-play-again {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            padding: 12px 30px;
+            padding: 14px 32px;
             border-radius: 25px;
             font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .close-btn:hover {
-            transform: scale(1.05);
+        .btn-play-again:active {
+            transform: scale(0.95);
         }
 
+        /* Confetti */
         .confetti {
-            position: absolute;
+            position: fixed;
             width: 10px;
             height: 10px;
-            background: #ffd700;
-            animation: confetti-fall 3s linear forwards;
+            top: -10px;
+            pointer-events: none;
+            z-index: 999;
         }
 
-        @keyframes confetti-fall {
-            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        .glow-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
         }
 
-        @media (max-width: 480px) {
-            .wheel-container {
-                width: 300px;
-                height: 300px;
+        .center-btn.spinning ~ .glow-effect {
+            opacity: 1;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 380px) {
+            .wheel-wrapper {
+                width: 90vw;
+                height: 90vw;
             }
-            h1 { font-size: 1.8em; }
-            .legend { grid-template-columns: 1fr; }
+        }
+
+        @media (min-width: 768px) {
+            .wheel-wrapper {
+                width: 450px;
+                height: 450px;
+            }
+            .center-btn {
+                width: 100px;
+                height: 100px;
+                font-size: 1.3rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎡 Vòng Quay May Mắn</h1>
+        <h1 class="title">🎡 Vòng Quay May Mắn</h1>
         
-        <div class="wheel-container">
+        <div class="wheel-wrapper">
             <div class="pointer"></div>
-            <canvas id="canvas" width="400" height="400"></canvas>
-            <div class="center-circle" id="spinBtn">
-                QUAY
-            </div>
+            <canvas id="canvas"></canvas>
+            <div class="glow-effect"></div>
+            <button class="center-btn" id="spinBtn">QUAY</button>
         </div>
 
-        <div class="info-panel">
-            <h3 style="color: #764ba2; margin-bottom: 10px;">Danh sách phần thưởng</h3>
-            <div class="legend">
-                <div class="legend-item">
-                    <div class="color-box" style="background: #FF6B6B;"></div>
-                    <span><strong>3 ô</strong> 🧧 Bốc lì xì</span>
-                </div>
-                <div class="legend-item">
-                    <div class="color-box" style="background: #4ECDC4;"></div>
-                    <span><strong>2 ô</strong> 🖊️ Bút con sâu</span>
-                </div>
-                <div class="legend-item">
-                    <div class="color-box" style="background: #FFD93D;"></div>
-                    <span><strong>3 ô</strong> 💰 Giảm 1k</span>
-                </div>
-                <div class="legend-item">
-                    <div class="color-box" style="background: #FF8C42;"></div>
-                    <span><strong>2 ô</strong> 💵 Giảm 2k</span>
-                </div>
-            </div>
-        </div>
+        <div class="status-text" id="statusText">Nhấn nút để bắt đầu quay</div>
     </div>
 
-    <div class="result-modal" id="resultModal">
-        <div class="result-content">
-            <div class="result-icon" id="resultIcon">🎁</div>
+    <div class="modal-overlay" id="resultModal">
+        <div class="result-card">
+            <span class="result-icon" id="resultIcon">🎁</span>
             <div class="result-title" id="resultTitle">Chúc mừng!</div>
-            <div class="result-text" id="resultText">Bạn đã trúng thưởng</div>
-            <button class="close-btn" onclick="closeModal()">Quay tiếp</button>
+            <div class="result-desc" id="resultDesc">Bạn đã trúng thưởng</div>
+            <button class="btn-play-again" onclick="closeModal()">Chơi lại</button>
         </div>
     </div>
 
@@ -288,118 +309,171 @@
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         const spinBtn = document.getElementById('spinBtn');
+        const statusText = document.getElementById('statusText');
         const modal = document.getElementById('resultModal');
+
+        // Setup canvas resolution
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
         
-        // Cấu hình 10 ô theo yêu cầu
+        const size = rect.width;
+        const centerX = size / 2;
+        const centerY = size / 2;
+        const radius = (size / 2) - 10;
+
+        // Cấu hình 10 ô
         const segments = [
-            { text: '🧧 Bốc lì xì', color: '#FF6B6B', type: 'lixi' },
-            { text: '🖊️ Bút con sâu', color: '#4ECDC4', type: 'but' },
-            { text: '💰 Giảm 1k', color: '#FFD93D', type: 'giam1k' },
-            { text: '🧧 Bốc lì xì', color: '#FF6B6B', type: 'lixi' },
-            { text: '💵 Giảm 2k', color: '#FF8C42', type: 'giam2k' },
-            { text: '💰 Giảm 1k', color: '#FFD93D', type: 'giam1k' },
-            { text: '🖊️ Bút con sâu', color: '#4ECDC4', type: 'but' },
-            { text: '🧧 Bốc lì xì', color: '#FF6B6B', type: 'lixi' },
-            { text: '💵 Giảm 2k', color: '#FF8C42', type: 'giam2k' },
-            { text: '💰 Giảm 1k', color: '#FFD93D', type: 'giam1k' }
+            { text: '🧧\nLì xì', color: '#FF6B6B', type: 'lixi', label: 'Bốc lì xì may mắn' },
+            { text: '🖊️\nBút', color: '#4ECDC4', type: 'but', label: 'Bút con sâu dễ thương' },
+            { text: '💰\n-1k', color: '#FFD93D', type: 'giam1k', label: 'Giảm giá 1.000đ' },
+            { text: '🧧\nLì xì', color: '#FF6B6B', type: 'lixi', label: 'Bốc lì xì may mắn' },
+            { text: '💵\n-2k', color: '#FF8C42', type: 'giam2k', label: 'Giảm giá 2.000đ' },
+            { text: '💰\n-1k', color: '#FFD93D', type: 'giam1k', label: 'Giảm giá 1.000đ' },
+            { text: '🖊️\nBút', color: '#4ECDC4', type: 'but', label: 'Bút con sâu dễ thương' },
+            { text: '🧧\nLì xì', color: '#FF6B6B', type: 'lixi', label: 'Bốc lì xì may mắn' },
+            { text: '💵\n-2k', color: '#FF8C42', type: 'giam2k', label: 'Giảm giá 2.000đ' },
+            { text: '💰\n-1k', color: '#FFD93D', type: 'giam1k', label: 'Giảm giá 1.000đ' }
         ];
 
         let currentAngle = 0;
-        let spinAngle = 0;
+        let velocity = 0;
         let isSpinning = false;
-        const arc = Math.PI * 2 / segments.length;
-
+        let isStopping = false;
+        let animationId = null;
+        const arc = (Math.PI * 2) / segments.length;
+        
+        // Cấu hình tốc độ
+        const MAX_SPEED = 0.3; // Tốc độ tối đa (vừa phải)
+        const ACCELERATION = 0.01;
+        const DECELERATION = 0.003; // Giảm tốc chậm để có thể nhìn thấy rõ
+        
         function drawWheel() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, size, size);
             
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const radius = 180;
-
             // Vẽ các ô
             segments.forEach((segment, i) => {
-                const angle = currentAngle + i * arc;
+                const angle = currentAngle + (i * arc);
                 
                 ctx.beginPath();
                 ctx.moveTo(centerX, centerY);
                 ctx.arc(centerX, centerY, radius, angle, angle + arc);
                 ctx.closePath();
-                ctx.fillStyle = segment.color;
+                
+                // Gradient cho mỗi ô
+                const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+                gradient.addColorStop(0, lightenColor(segment.color, 30));
+                gradient.addColorStop(1, segment.color);
+                ctx.fillStyle = gradient;
                 ctx.fill();
-                ctx.strokeStyle = '#fff';
+                
+                // Viền trắng
+                ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 3;
                 ctx.stroke();
-
+                
                 // Vẽ text
                 ctx.save();
                 ctx.translate(centerX, centerY);
-                ctx.rotate(angle + arc / 2);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#fff';
-                ctx.font = 'bold 14px Arial';
-                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.rotate(angle + arc/2);
+                
+                // Text shadow
+                ctx.shadowColor = 'rgba(0,0,0,0.4)';
                 ctx.shadowBlur = 4;
-                ctx.fillText(segment.text, radius - 20, 5);
+                ctx.shadowOffsetX = 1;
+                ctx.shadowOffsetY = 1;
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `bold ${radius * 0.13}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const lines = segment.text.split('\n');
+                lines.forEach((line, index) => {
+                    const yOffset = (index - (lines.length-1)/2) * (radius * 0.15);
+                    ctx.fillText(line, radius * 0.65, yOffset);
+                });
+                
                 ctx.restore();
             });
-
-            // Vẽ viền ngoài
+            
+            // Viền ngoài
             ctx.beginPath();
             ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-            ctx.strokeStyle = '#fff';
+            ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 8;
             ctx.stroke();
             
-            // Vẽ viền trong
+            // Viền trong trang trí
             ctx.beginPath();
-            ctx.arc(centerX, centerY, 40, 0, Math.PI * 2);
-            ctx.fillStyle = '#fff';
+            ctx.arc(centerX, centerY, radius * 0.15, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
             ctx.fill();
         }
 
-        function spin() {
-            if (isSpinning) return;
-            
-            isSpinning = true;
-            spinBtn.classList.add('spinning');
-            spinBtn.textContent = '...';
-            
-            // Tính toán góc quay ngẫu nhiên (tối thiểu 5 vòng + thêm góc ngẫu nhiên)
-            const spins = 5;
-            const randomAngle = Math.random() * Math.PI * 2;
-            const totalRotation = spins * Math.PI * 2 + randomAngle;
-            const duration = 4000; // 4 giây
-            const startTime = Date.now();
-            const startAngle = currentAngle;
+        function lightenColor(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.min(255, (num >> 16) + amt);
+            const G = Math.min(255, ((num >> 8) & 0x00FF) + amt);
+            const B = Math.min(255, (num & 0x0000FF) + amt);
+            return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+        }
 
-            function animate() {
-                const elapsed = Date.now() - startTime;
-                const progress = elapsed / duration;
-                
-                if (progress < 1) {
-                    // Easing function để tạo hiệu ứng chậm dần
-                    const easeOut = 1 - Math.pow(1 - progress, 3);
-                    currentAngle = startAngle + (totalRotation * easeOut);
-                    drawWheel();
-                    requestAnimationFrame(animate);
-                } else {
-                    currentAngle = startAngle + totalRotation;
-                    drawWheel();
+        function animate() {
+            if (!isSpinning) return;
+            
+            if (isStopping) {
+                // Giảm tốc dần
+                velocity -= DECELERATION;
+                if (velocity <= 0) {
+                    velocity = 0;
+                    isSpinning = false;
+                    isStopping = false;
                     finishSpin();
+                    return;
+                }
+            } else {
+                // Tăng tốc lên tốc độ tối đa
+                if (velocity < MAX_SPEED) {
+                    velocity += ACCELERATION;
                 }
             }
             
+            currentAngle += velocity;
+            currentAngle = currentAngle % (Math.PI * 2);
+            drawWheel();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startSpin() {
+            isSpinning = true;
+            isStopping = false;
+            spinBtn.textContent = 'DỪNG';
+            spinBtn.classList.add('spinning');
+            spinBtn.classList.remove('stopping');
+            statusText.textContent = 'Nhấn "DỪNG" để dừng lại...';
             animate();
         }
 
-        function finishSpin() {
-            isSpinning = false;
+        function stopSpin() {
+            if (!isSpinning || isStopping) return;
+            isStopping = true;
             spinBtn.classList.remove('spinning');
+            spinBtn.classList.add('stopping');
+            spinBtn.textContent = '...';
+            statusText.textContent = 'Đang dừng...';
+        }
+
+        function finishSpin() {
             spinBtn.textContent = 'QUAY';
+            spinBtn.classList.remove('stopping');
             
-            // Tính toán kết quả (lấy góc hiện tại mod 2π, đảo ngược vì quay clockwise)
-            const normalizedAngle = (Math.PI * 2 - (currentAngle % (Math.PI * 2))) % (Math.PI * 2);
-            const index = Math.floor(normalizedAngle / arc);
+            // Tính kết quả
+            const normalizedAngle = (Math.PI * 2 - currentAngle + (Math.PI / 2)) % (Math.PI * 2);
+            const index = Math.floor(normalizedAngle / arc) % segments.length;
             const result = segments[index];
             
             showResult(result);
@@ -414,54 +488,87 @@
             };
             
             const titles = {
-                'lixi': 'Bốc Lì Xì May Mắn!',
-                'but': 'Bút Con Sâu Dễ Thương!',
-                'giam1k': 'Giảm Giá 1.000đ!',
-                'giam2k': 'Giảm Giá 2.000đ!'
+                'lixi': 'Bốc Lì Xì!',
+                'but': 'Bút Con Sâu!',
+                'giam1k': 'Giảm 1.000đ!',
+                'giam2k': 'Giảm 2.000đ!'
             };
             
             document.getElementById('resultIcon').textContent = icons[result.type];
             document.getElementById('resultTitle').textContent = titles[result.type];
-            document.getElementById('resultText').textContent = `Chúc mừng bạn đã trúng: ${result.text}`;
+            document.getElementById('resultDesc').textContent = result.label;
             
-            modal.style.display = 'flex';
-            
-            // Tạo hiệu ứng confetti
+            modal.classList.add('show');
             createConfetti();
+            statusText.textContent = 'Nhấn nút để quay lại';
         }
 
         function closeModal() {
-            modal.style.display = 'none';
-            // Xóa confetti cũ
+            modal.classList.remove('show');
             document.querySelectorAll('.confetti').forEach(c => c.remove());
         }
 
         function createConfetti() {
-            const colors = ['#FF6B6B', '#4ECDC4', '#FFD93D', '#FF8C42', '#F7DC6F'];
-            for (let i = 0; i < 50; i++) {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD93D', '#FF8C42', '#F7DC6F', '#667eea'];
+            for (let i = 0; i < 40; i++) {
                 setTimeout(() => {
                     const confetti = document.createElement('div');
                     confetti.className = 'confetti';
                     confetti.style.left = Math.random() * 100 + 'vw';
-                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-                    confetti.style.opacity = Math.random();
-                    document.body.appendChild(confetti);
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    confetti.style.animation = `confetti-fall ${Math.random() * 2 + 2}s linear forwards`;
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
                     
+                    // Add keyframes dynamically if not exists
+                    if (!document.getElementById('confetti-style')) {
+                        const style = document.createElement('style');
+                        style.id = 'confetti-style';
+                        style.textContent = `
+                            @keyframes confetti-fall {
+                                0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                                100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+                            }
+                        `;
+                        document.head.appendChild(style);
+                    }
+                    
+                    document.body.appendChild(confetti);
                     setTimeout(() => confetti.remove(), 4000);
-                }, i * 30);
+                }, i * 50);
             }
         }
 
-        // Sự kiện
-        spinBtn.addEventListener('click', spin);
-        
+        // Event Listeners
+        spinBtn.addEventListener('click', () => {
+            if (!isSpinning) {
+                startSpin();
+            } else if (!isStopping) {
+                stopSpin();
+            }
+        });
+
         // Đóng modal khi click ngoài
-        modal.addEventListener('click', function(e) {
+        modal.addEventListener('click', (e) => {
             if (e.target === modal) closeModal();
         });
 
-        // Vẽ lần đầu
+        // Handle resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+                drawWheel();
+            }, 100);
+        });
+
+        // Init
         drawWheel();
     </script>
 </body>
